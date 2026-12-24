@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daniyal Siddiqui · Backend & Applied ML</title>
+<meta name="description" content="Daniyal Siddiqui, BSCS student at the University of Karachi. Backend and applied machine learning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+:root{
+  --hero:url("bg.jpg");            
+  --bg:#0a0a0a; --ink:#e8e8e6; --dim:#989894; --line:#262625;
+  --name:#050607;                  
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:300 16px/1.7 Inter,system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:1px solid var(--ink);outline-offset:4px}
+
+.hero{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden}
+.bg{position:absolute;inset:-24px;background:var(--hero) 50% 12%/cover no-repeat;will-change:transform}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.title{position:relative;z-index:2;text-align:center;padding:8vh 16px 0;color:var(--name)}
+h1{font:400 clamp(3rem,min(11.7vw,18.2vh),9.75rem)/1.15 "Edwardian Script ITC","Edwardian Script","Pinyon Script",cursive}
+.sub{font:500 1.04rem/1.8 var(--mono);text-wrap:balance;text-shadow:0 0 8px #ffffff80,0 0 2px #ffffff80}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 28px;margin-top:2px}
+nav a{font:500 .78rem var(--mono);padding:6px 0;border-bottom:1px solid transparent;transition:border-color .25s}
+nav a:hover{border-color:currentColor}
+.wind{position:absolute;z-index:3;right:16px;bottom:16px;display:flex;border:1px solid #ffffff26;background:#0a0a0acc}
+.wind button{background:none;border:0;color:var(--dim);font:400 .72rem var(--mono);padding:8px 12px;cursor:pointer;transition:.2s}
+.wind button:hover{color:var(--ink)}
+.wind button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+
+.tile{background:#111113;border:1px solid var(--line);transition:transform .25s,background .25s,border-color .25s,box-shadow .25s}
+.tile:hover,.tile:focus-within{background:#17171a;border-color:#5a5a57;transform:translateY(-5px);box-shadow:0 14px 30px #0009}
+.wrap{max-width:1040px;margin:auto;padding:0 24px}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:48px}
+.strip li{list-style:none;padding:28px 22px}
+.strip span{display:block;font:400 .68rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.strip strong{display:block;font-weight:500;font-size:1.05rem;line-height:1.4;margin:12px 0 8px}
+.strip p{font-size:.85rem;line-height:1.6;color:var(--dim)}
+section{padding-top:112px}
+h2{font-weight:300;font-size:1.9rem;letter-spacing:-.02em;margin-bottom:32px}
+
+.projects{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.projects article{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:28px 22px}
+.projects h3{font-weight:500;font-size:1.2rem;line-height:1.4}
+.projects p{font-size:.9rem;color:var(--dim)}
+.projects .tags{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
+.projects .tags span{font:400 .72rem var(--mono);color:var(--dim);border:1px solid var(--line);padding:2px 10px}
+.status{font:400 .7rem var(--mono);border:1px solid var(--dim);padding:0 8px;margin-left:8px;vertical-align:middle;white-space:nowrap}
+.projects a{font:400 .78rem var(--mono);border-bottom:1px solid var(--dim)}
+.projects a:hover{border-color:var(--ink)}
+
+.matrix{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.matrix>div{padding:28px 22px}
+.matrix span{display:block;font:400 .68rem var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.matrix h3{font-weight:500;font-size:1.05rem;line-height:1.4;margin:12px 0 8px}
+.matrix p{font-size:.85rem;line-height:1.6;color:var(--dim);margin-bottom:20px}
+.matrix ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.matrix li{font:400 .72rem var(--mono);border:1px solid var(--line);padding:2px 10px}
+
+footer{margin-top:128px;text-align:center}
+footer svg{display:block;width:100%;height:80px}
+.contact{background:#141414;padding:40px 16px 8px}
+.contact h2{margin-bottom:8px}
+footer .contact p{padding:0 0 12px}
+footer p{font:400 .75rem var(--mono);color:var(--dim);background:#141414;padding:28px 16px 40px}
+
+@media(max-width:960px){.strip{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.strip{grid-template-columns:1fr}}
+@media(max-width:860px){.projects{grid-template-columns:1fr}}
+@media(max-width:860px){.matrix{grid-template-columns:1fr}}
+@media(max-width:720px){
+  section{padding-top:80px}
+  .sub{font-size:.88rem;line-height:1.5}
+  .title nav{color:var(--ink)}
+}
+@media(prefers-reduced-motion:reduce){
+  *{transition:none!important}
+  .tile:hover,.tile:focus-within{transform:none}
+  html{scroll-behavior:auto}
+}
+main section{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:64px 0}
+.strip{margin-top:0}
+.js .reveal{opacity:0;translate:0 40px;transition:opacity .9s ease,translate .9s ease}
+.js .reveal.in{opacity:1;translate:none}
+footer{margin-top:0}
+.contact{background:#0a0a0ad9;padding:120px 24px}
+.box{max-width:640px;margin:auto;padding:48px 28px;background:#18181b;border:1px solid #55554f;
+  box-shadow:12px 12px 0 -1px #121214,12px 12px 0 #33332f,24px 24px 0 -1px #0e0e10,24px 24px 0 #262625,0 40px 70px #000c}
+footer .box p{background:none;padding:0 0 12px}
+footer p{background:#141414}
+main h2{text-shadow:0 2px 14px #000}
+.bar{position:fixed;z-index:10;inset:0 0 auto;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:28px;margin:0;padding:10px 24px;
+  color:#fff;text-shadow:0 1px 6px #000c}
+.bar::before{content:"";position:absolute;inset:0 0 -28px;z-index:-1;pointer-events:none;
+  background:linear-gradient(#0a0a0a8c,#0a0a0a59 45%,#0a0a0a26 72%,transparent);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  -webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+.bar a.on{border-color:var(--ink)}
+.bar .brand{margin-right:auto;letter-spacing:.2em}
+.title{padding-top:calc(52px + 4.5vh)}
+.js .reveal{translate:0 28px;transition:opacity 1.2s cubic-bezier(.22,1,.36,1),translate 1.2s cubic-bezier(.22,1,.36,1)}
+.js .reveal.in{translate:none}
+@media(max-width:560px){.bar{justify-content:space-between;gap:8px;padding:8px 14px}.bar .brand{display:none}.bar a{font-size:.72rem}}
+/* every photo melts into the next one */
+body{overflow-x:clip}
+.hero .bg,.hero canvas{-webkit-mask-image:linear-gradient(#000 55%,transparent calc(100% - 26px));mask-image:linear-gradient(#000 55%,transparent calc(100% - 26px))}
+#about,#projects,#focus{position:relative}
+#about::before,#projects::before,#focus::before{content:"";position:absolute;z-index:-1;pointer-events:none;
+  top:-22vh;bottom:-22vh;left:calc(50% - 50vw);width:100vw;
+  -webkit-mask-image:linear-gradient(transparent,#000 44vh,#000 calc(100% - 44vh),transparent);
+  mask-image:linear-gradient(transparent,#000 44vh,#000 calc(100% - 44vh),transparent)}
+#about::before{top:-45vh;background:linear-gradient(#0a0a0a73,#0a0a0a73),url("bg2.jpg") 50% 65%/cover no-repeat}
+#projects::before{background:linear-gradient(#0a0a0a66,#0a0a0a73),url("Projects.jpg") 50% 38%/cover no-repeat}
+#focus::before{background:linear-gradient(#0a0a0a85,#0a0a0a80),url("Focus.jpg") 50% 42%/cover no-repeat}
+.contact{background:linear-gradient(transparent,#0a0a0ad9 45%,#0a0a0a);margin-top:-12vh;padding-top:30vh;position:relative}
+footer svg{margin-bottom:-1px}
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Main">
+  <a class="brand" href="#top">DS</a>
+  <a href="#about">About</a><a href="#projects">Projects</a><a href="#focus">Focus</a><a href="#contact">Contact</a><a href="resume.pdf">Resume</a>
+</nav>
+<header class="hero" id="top">
+  <div class="bg" role="img" aria-label="Snow-covered rocky peak above a glacier, under a band of cloud"></div>
+  <canvas aria-hidden="true"></canvas>
+  <div class="title">
+    <h1>Daniyal Siddiqui</h1>
+    <p class="sub">BSCS @ University of Karachi · Backend &amp; Applied ML</p>
+  </div>
+  <div class="wind" role="group" aria-label="Wind animation">
+    <button data-mode="calm">Calm</button>
+    <button data-mode="breeze">Breeze</button>
+    <button data-mode="off">Off</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="about" aria-label="About">
+  <ul class="strip">
+    <li class="tile"><span>Database engineering</span><strong>16-Table Relational Schema</strong><p>Normalized PostgreSQL design behind FFMS, covering inventory, feed, harvests and expenses.</p></li>
+    <li class="tile"><span>Core stack</span><strong>Python · SQL · FastAPI</strong><p>Backend and data work, alongside Django, Docker, Git and Linux on WSL2.</p></li>
+    <li class="tile"><span>Foundations</span><strong>Calculus &amp; DSA</strong><p>Data structures, algorithms, probability and statistics on the path to applied ML.</p></li>
+    <li class="tile"><span>Location</span><strong>Karachi, PK</strong><p>BSCS student at the University of Karachi (UBIT), working in PKT, UTC+5.</p></li>
+  </ul>
+  </section>
+
+  <section id="projects">
+    <h2>Projects</h2>
+    <div class="projects">
+      <article class="tile">
+        <h3>Fish Farm Management System (FFMS)</h3>
+        <p>Developed a full-stack relational management platform backed by a 16-table normalized PostgreSQL schema tracking pond inventory, feed consumption, harvest yields, and operational expenses.</p>
+        <div class="tags"><span>Django</span><span>PostgreSQL</span><span>Next.js</span><span>REST API</span></div>
+        <a href="https://github.com/siddiqui1910/FFMS-project-demo">View source</a>
+      </article>
+      <article class="tile">
+        <h3>Network Traffic Anomaly Classifier <span class="status">In progress</span></h3>
+        <p>An end-to-end ML pipeline combining statistical feature extraction, supervised learning models, and real-time inference served via FastAPI.</p>
+        <div class="tags"><span>Python</span><span>FastAPI</span><span>Statistics</span><span>Docker</span></div>
+        <a href="https://github.com/siddiqui1910/traffic-anomaly-classifier">View source</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="focus">
+    <h2>Technical focus</h2>
+    <div class="matrix">
+      <div class="tile"><span>Languages &amp; backend</span><h3>Building APIs and services</h3><p>Server-side work in Python with Django and FastAPI, backed by SQL.</p><ul><li>Python</li><li>SQL</li><li>C++</li><li>Java</li><li>Django</li><li>FastAPI</li><li>REST APIs</li></ul></div>
+      <div class="tile"><span>Data &amp; systems</span><h3>Modeling and running them</h3><p>Relational design in PostgreSQL, with a Linux-based development setup.</p><ul><li>PostgreSQL</li><li>Relational Modeling</li><li>Linux (WSL2)</li><li>Docker</li><li>Git</li></ul></div>
+      <div class="tile"><span>Foundations &amp; ML path</span><h3>The groundwork for ML</h3><p>Core computer science and mathematics that applied ML builds on.</p><ul><li>Data Structures &amp; Algorithms</li><li>Calculus</li><li>Probability</li><li>Statistics</li></ul></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+    <div class="contact" id="contact">
+    <div class="box">
+    <h2>Contact</h2>
+    <p>Get in touch about projects or developer roles.</p>
+    <!-- Replace with your own details -->
+    <nav aria-label="Contact links">
+      <a href="mailto:siddiqui191006@gmail.com">My Email</a>
+      <a href="https://github.com/siddiqui1910">GitHub</a>
+      <a href="https://linkedin.com/in/daniyal-siddiqui-5704a032b">LinkedIn</a>
+      <a href="resume.pdf">Resume</a>
+    </nav>
+    </div>
+  </div>
+  <svg viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#141414" d="M0 80V66L120 52L190 58L330 24L380 38L450 30L540 62L660 44L730 10L762 20L790 6L850 46L930 36L1040 64L1120 48L1200 60V80Z"/>
+  </svg>
+  <p>© 2026 Daniyal Siddiqui</p>
+</footer>
+
+<script>
+(()=>{
+const hero=document.querySelector('.hero'),bg=hero.querySelector('.bg'),
+  cv=hero.querySelector('canvas'),ctx=cv.getContext('2d'),
+  buttons=document.querySelectorAll('.wind button'),
+  reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const MODES={calm:{speed:.45,alpha:.7,sky:10,wisp:.25},breeze:{speed:2.2,alpha:1.8,sky:48,wisp:.6},off:null};
+const photo=new Image(),BAND=.222;   /* BAND: share of the image height that is open sky */
+let sky,wisp,drift=0;
+photo.onload=()=>{
+  const iw=photo.naturalWidth,bh=Math.round(photo.naturalHeight*BAND);
+  sky=document.createElement('canvas');sky.width=iw*2;sky.height=bh;
+  const a=sky.getContext('2d');
+  a.drawImage(photo,0,0,iw,bh,0,0,iw,bh);
+  a.translate(iw*2,0);a.scale(-1,1);a.drawImage(photo,0,0,iw,bh,0,0,iw,bh);  /* mirrored half = seamless loop */
+  a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='destination-in';
+  const f=a.createLinearGradient(0,0,0,bh);f.addColorStop(.75,'#000');f.addColorStop(1,'transparent');
+  a.fillStyle=f;a.fillRect(0,0,iw*2,bh);
+  wisp=document.createElement('canvas');wisp.width=600;wisp.height=160;
+  const c=wisp.getContext('2d');
+  c.drawImage(photo,0,bh*.4,iw*.65,bh*.55,0,0,600,160);
+  c.globalCompositeOperation='destination-in';c.setTransform(1,0,0,160/600,0,0);
+  const r=c.createRadialGradient(300,300,0,300,300,300);r.addColorStop(.2,'#000');r.addColorStop(1,'transparent');
+  c.fillStyle=r;c.fillRect(0,0,600,600);
+};
+photo.src=getComputedStyle(document.documentElement).getPropertyValue('--hero').match(/url\(["']?(.*?)["']?\)/)[1];
+function clouds(m,dt){
+  if(!sky)return;
+  const W=w+48,H=h+48,k=Math.max(W/photo.naturalWidth,H/photo.naturalHeight),
+    dw=photo.naturalWidth*k,dh=photo.naturalHeight*k,ox=(W-dw)/2-24+px,oy=(H-dh)*.12-24+py;
+  drift+=m.sky*dt;
+  for(let x=ox-dw*2+drift%(dw*2);x<w;x+=dw*2)ctx.drawImage(sky,x,oy,dw*2+1,dh*BAND);
+  ctx.globalCompositeOperation='screen';ctx.globalAlpha=m.wisp;
+  const ww=Math.max(w*.75,520),span=w+ww;
+  [[.31,0,1.5],[.4,.45,2.1],[.56,.75,1.2]].forEach(([y,at,v])=>
+    ctx.drawImage(wisp,(at*span+drift*v)%span-ww,oy+dh*y-ww*.13,ww,ww*.27));
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+}
+let mode,w,h,streaks=[],mist=[],raf=0,last=0,visible=true,mx=0,my=0,px=0,py=0;
+
+/* soft mist sprite, drawn once */
+const puff=document.createElement('canvas');puff.width=puff.height=128;
+const p=puff.getContext('2d'),g=p.createRadialGradient(64,64,0,64,64,64);
+g.addColorStop(0,'rgba(215,220,226,1)');g.addColorStop(1,'rgba(215,220,226,0)');
+p.fillStyle=g;p.fillRect(0,0,128,128);
+
+const rand=(a,b)=>a+Math.random()*(b-a);
+function resize(){
+  const d=Math.min(devicePixelRatio||1,1.5);
+  w=hero.clientWidth;h=hero.clientHeight;cv.width=w*d;cv.height=h*d;ctx.setTransform(d,0,0,d,0,0);
+  streaks=Array.from({length:Math.round(Math.min(46,w/28))},()=>(
+    {x:rand(0,w),y:rand(h*.25,h*.8),len:rand(60,220),v:rand(60,150),a:rand(.04,.17),t:rand(0,6)}));
+  mist=Array.from({length:9},()=>(
+    {x:rand(0,w),y:rand(h*.35,h*.75),r:rand(w*.18,w*.38)+80,v:rand(8,22),a:rand(.04,.1)}));
+}
+function frame(now){
+  const m=MODES[mode],dt=Math.min((now-last)/1000||0,.05);last=now;
+  ctx.clearRect(0,0,w,h);
+  clouds(m,dt);
+  for(const c of mist){
+    c.x+=c.v*m.speed*dt;if(c.x-c.r>w)c.x=-c.r;
+    ctx.globalAlpha=c.a*m.alpha;ctx.drawImage(puff,c.x-c.r,c.y-c.r*.22,c.r*2,c.r*.44);
+  }
+  ctx.globalAlpha=1;ctx.lineWidth=1;
+  for(const s of streaks){
+    s.x+=s.v*m.speed*dt;s.t+=dt;if(s.x>w){s.x=-s.len;s.y=rand(h*.25,h*.8)}
+    const y=s.y+Math.sin(s.t)*6,l=ctx.createLinearGradient(s.x,0,s.x+s.len,0);
+    l.addColorStop(0,'transparent');l.addColorStop(.6,`rgba(230,234,238,${s.a*m.alpha})`);l.addColorStop(1,'transparent');
+    ctx.strokeStyle=l;ctx.beginPath();ctx.moveTo(s.x,y);
+    ctx.quadraticCurveTo(s.x+s.len/2,y-9,s.x+s.len,y-3);ctx.stroke();
+  }
+  px+=(mx-px)*.05;py+=(my-py)*.05;
+  bg.style.transform=`translate3d(${px}px,${py}px,0)`;
+  raf=requestAnimationFrame(frame);
+}
+function sync(){
+  cancelAnimationFrame(raf);last=0;
+  if(MODES[mode]&&visible)raf=requestAnimationFrame(frame);
+  else{ctx.clearRect(0,0,w,h);bg.style.transform=''}
+}
+function setMode(next){
+  mode=next;
+  buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===next));
+  sync();
+}
+buttons.forEach(b=>b.addEventListener('click',()=>{
+  setMode(b.dataset.mode);try{localStorage.setItem('wind',mode)}catch(e){}
+}));
+hero.addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse'||reduce.matches)return;
+  mx=(e.clientX/w-.5)*-20;my=((e.clientY-hero.getBoundingClientRect().top)/h-.5)*-14;
+});
+hero.addEventListener('pointerleave',()=>{mx=my=0});
+addEventListener('resize',resize);
+new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(hero);
+let saved;try{saved=localStorage.getItem('wind')}catch(e){}
+resize();
+setMode(reduce.matches?'off':(saved in MODES?saved:'breeze'));
+reduce.addEventListener?.('change',()=>{if(reduce.matches)setMode('off')});
+})();
+</script>
+<script>
+(()=>{
+const title=document.querySelector('.title'),
+  still=matchMedia('(prefers-reduced-motion: reduce)').matches,
+  links=[...document.querySelectorAll('.bar a[href^="#"]:not(.brand)')];
+function update(){
+  let current='';
+  for(const a of links)if(document.querySelector(a.hash).getBoundingClientRect().top<innerHeight*.5)current=a.hash;
+  if(innerHeight+scrollY>=document.body.scrollHeight-4)current='#contact';
+  links.forEach(a=>a.classList.toggle('on',a.hash===current));
+  if(!still)title.style.opacity=Math.max(0,1-scrollY/(innerHeight*.7));
+}
+addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();
+if(still||!('IntersectionObserver' in window))return;
+document.documentElement.classList.add('js');
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.1});
+document.querySelectorAll('main section>*,.box').forEach(el=>{el.classList.add('reveal');io.observe(el)});
+})();
+</script>
+</body>
+</html>
