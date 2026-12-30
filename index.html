@@ -135,7 +135,7 @@ footer svg{margin-bottom:-1px}
     <h1>Daniyal Siddiqui</h1>
     <p class="sub">BSCS @ University of Karachi · Backend &amp; Applied ML</p>
   </div>
-  <div class="wind" role="group" aria-label="Wind animation">
+  <div class="wind" role="group" aria-label="Picture motion">
     <button data-mode="calm">Calm</button>
     <button data-mode="breeze">Breeze</button>
     <button data-mode="off">Off</button>
@@ -202,83 +202,39 @@ footer svg{margin-bottom:-1px}
 
 <script>
 (()=>{
+/* the hero picture itself ripples: it is redrawn in thin vertical strips */
 const hero=document.querySelector('.hero'),bg=hero.querySelector('.bg'),
   cv=hero.querySelector('canvas'),ctx=cv.getContext('2d'),
   buttons=document.querySelectorAll('.wind button'),
   reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const MODES={calm:{speed:.45,alpha:.7,sky:10,wisp:.25},breeze:{speed:2.2,alpha:1.8,sky:48,wisp:.6},off:null};
-const photo=new Image(),BAND=.222;   /* BAND: share of the image height that is open sky */
-let sky,wisp,drift=0;
-photo.onload=()=>{
-  const iw=photo.naturalWidth,bh=Math.round(photo.naturalHeight*BAND);
-  sky=document.createElement('canvas');sky.width=iw*2;sky.height=bh;
-  const a=sky.getContext('2d');
-  a.drawImage(photo,0,0,iw,bh,0,0,iw,bh);
-  a.translate(iw*2,0);a.scale(-1,1);a.drawImage(photo,0,0,iw,bh,0,0,iw,bh);  /* mirrored half = seamless loop */
-  a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='destination-in';
-  const f=a.createLinearGradient(0,0,0,bh);f.addColorStop(.75,'#000');f.addColorStop(1,'transparent');
-  a.fillStyle=f;a.fillRect(0,0,iw*2,bh);
-  wisp=document.createElement('canvas');wisp.width=600;wisp.height=160;
-  const c=wisp.getContext('2d');
-  c.drawImage(photo,0,bh*.4,iw*.65,bh*.55,0,0,600,160);
-  c.globalCompositeOperation='destination-in';c.setTransform(1,0,0,160/600,0,0);
-  const r=c.createRadialGradient(300,300,0,300,300,300);r.addColorStop(.2,'#000');r.addColorStop(1,'transparent');
-  c.fillStyle=r;c.fillRect(0,0,600,600);
-};
-photo.src=getComputedStyle(document.documentElement).getPropertyValue('--hero').match(/url\(["']?(.*?)["']?\)/)[1];
-function clouds(m,dt){
-  if(!sky)return;
-  const W=w+48,H=h+48,k=Math.max(W/photo.naturalWidth,H/photo.naturalHeight),
-    dw=photo.naturalWidth*k,dh=photo.naturalHeight*k,ox=(W-dw)/2-24+px,oy=(H-dh)*.12-24+py;
-  drift+=m.sky*dt;
-  for(let x=ox-dw*2+drift%(dw*2);x<w;x+=dw*2)ctx.drawImage(sky,x,oy,dw*2+1,dh*BAND);
-  ctx.globalCompositeOperation='screen';ctx.globalAlpha=m.wisp;
-  const ww=Math.max(w*.75,520),span=w+ww;
-  [[.31,0,1.5],[.4,.45,2.1],[.56,.75,1.2]].forEach(([y,at,v])=>
-    ctx.drawImage(wisp,(at*span+drift*v)%span-ww,oy+dh*y-ww*.13,ww,ww*.27));
-  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
-}
-let mode,w,h,streaks=[],mist=[],raf=0,last=0,visible=true,mx=0,my=0,px=0,py=0;
-
-/* soft mist sprite, drawn once */
-const puff=document.createElement('canvas');puff.width=puff.height=128;
-const p=puff.getContext('2d'),g=p.createRadialGradient(64,64,0,64,64,64);
-g.addColorStop(0,'rgba(215,220,226,1)');g.addColorStop(1,'rgba(215,220,226,0)');
-p.fillStyle=g;p.fillRect(0,0,128,128);
-
-const rand=(a,b)=>a+Math.random()*(b-a);
-function resize(){
-  const d=Math.min(devicePixelRatio||1,1.5);
-  w=hero.clientWidth;h=hero.clientHeight;cv.width=w*d;cv.height=h*d;ctx.setTransform(d,0,0,d,0,0);
-  streaks=Array.from({length:Math.round(Math.min(46,w/28))},()=>(
-    {x:rand(0,w),y:rand(h*.25,h*.8),len:rand(60,220),v:rand(60,150),a:rand(.04,.17),t:rand(0,6)}));
-  mist=Array.from({length:9},()=>(
-    {x:rand(0,w),y:rand(h*.35,h*.75),r:rand(w*.18,w*.38)+80,v:rand(8,22),a:rand(.04,.1)}));
+const MODES={calm:{wave:8,speed:.6},breeze:{wave:22,speed:1.5},off:null};  /* wave: height in px */
+const PAD=56,photo=new Image(),src=document.createElement('canvas');
+let mode,d=1,raf=0,last=0,t=0,amp=0,visible=true,ready=false,mx=0,my=0,px=0,py=0;
+function build(){
+  if(!ready)return;
+  d=Math.min(devicePixelRatio||1,1.5);
+  const w=hero.clientWidth,h=hero.clientHeight,W=w+PAD*2,H=h+PAD*2,
+    k=Math.max(W/photo.naturalWidth,H/photo.naturalHeight),dw=photo.naturalWidth*k,dh=photo.naturalHeight*k;
+  cv.width=w*d;cv.height=h*d;src.width=W*d;src.height=H*d;
+  src.getContext('2d').drawImage(photo,(W-dw)/2*d,(H-dh)*.12*d,dw*d,dh*d);
 }
 function frame(now){
   const m=MODES[mode],dt=Math.min((now-last)/1000||0,.05);last=now;
-  ctx.clearRect(0,0,w,h);
-  clouds(m,dt);
-  for(const c of mist){
-    c.x+=c.v*m.speed*dt;if(c.x-c.r>w)c.x=-c.r;
-    ctx.globalAlpha=c.a*m.alpha;ctx.drawImage(puff,c.x-c.r,c.y-c.r*.22,c.r*2,c.r*.44);
+  t+=m.speed*dt;amp+=(m.wave-amp)*Math.min(dt*3,1);px+=(mx-px)*.05;py+=(my-py)*.05;
+  const step=Math.ceil(3*d),sway=Math.sin(t*.45)*amp*.8;
+  ctx.clearRect(0,0,cv.width,cv.height);
+  for(let x=0;x<cv.width;x+=step){
+    const u=x/d,dy=amp*(Math.sin(u*.006+t)+.4*Math.sin(u*.015-t*1.7));
+    ctx.drawImage(src,x+(PAD-sway-px)*d,0,step,src.height,x,(dy+py-PAD)*d,step,src.height);
   }
-  ctx.globalAlpha=1;ctx.lineWidth=1;
-  for(const s of streaks){
-    s.x+=s.v*m.speed*dt;s.t+=dt;if(s.x>w){s.x=-s.len;s.y=rand(h*.25,h*.8)}
-    const y=s.y+Math.sin(s.t)*6,l=ctx.createLinearGradient(s.x,0,s.x+s.len,0);
-    l.addColorStop(0,'transparent');l.addColorStop(.6,`rgba(230,234,238,${s.a*m.alpha})`);l.addColorStop(1,'transparent');
-    ctx.strokeStyle=l;ctx.beginPath();ctx.moveTo(s.x,y);
-    ctx.quadraticCurveTo(s.x+s.len/2,y-9,s.x+s.len,y-3);ctx.stroke();
-  }
-  px+=(mx-px)*.05;py+=(my-py)*.05;
-  bg.style.transform=`translate3d(${px}px,${py}px,0)`;
   raf=requestAnimationFrame(frame);
 }
 function sync(){
   cancelAnimationFrame(raf);last=0;
-  if(MODES[mode]&&visible)raf=requestAnimationFrame(frame);
-  else{ctx.clearRect(0,0,w,h);bg.style.transform=''}
+  const on=ready&&!!MODES[mode];
+  bg.style.visibility=on?'hidden':'';
+  if(!on)ctx.clearRect(0,0,cv.width,cv.height);
+  else if(visible)raf=requestAnimationFrame(frame);
 }
 function setMode(next){
   mode=next;
@@ -290,13 +246,14 @@ buttons.forEach(b=>b.addEventListener('click',()=>{
 }));
 hero.addEventListener('pointermove',e=>{
   if(e.pointerType!=='mouse'||reduce.matches)return;
-  mx=(e.clientX/w-.5)*-20;my=((e.clientY-hero.getBoundingClientRect().top)/h-.5)*-14;
+  mx=(e.clientX/hero.clientWidth-.5)*-20;my=((e.clientY-hero.getBoundingClientRect().top)/hero.clientHeight-.5)*-14;
 });
 hero.addEventListener('pointerleave',()=>{mx=my=0});
-addEventListener('resize',resize);
+addEventListener('resize',()=>{build();sync()});
 new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()}).observe(hero);
+photo.onload=()=>{ready=true;build();sync()};
+photo.src=getComputedStyle(document.documentElement).getPropertyValue('--hero').match(/url\(["']?(.*?)["']?\)/)[1];
 let saved;try{saved=localStorage.getItem('wind')}catch(e){}
-resize();
 setMode(reduce.matches?'off':(saved in MODES?saved:'breeze'));
 reduce.addEventListener?.('change',()=>{if(reduce.matches)setMode('off')});
 })();
